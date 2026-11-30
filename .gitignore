@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# File hasil saat aplikasi berjalan
+smarttransport.db
+smarttransport.db-*
+Tiket_*.pdf
