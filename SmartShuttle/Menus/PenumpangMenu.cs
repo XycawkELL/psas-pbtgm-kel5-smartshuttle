@@ -1,10 +1,10 @@
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using SmartTransportation.Models;
-using SmartTransportation.Repositories;
+using SmartShuttle.Models;
+using SmartShuttle.Repositories;
 
-namespace SmartTransportation.Menus;
+namespace SmartShuttle.Menus;
 
 public class PenumpangMenu : MenuBase
 {
@@ -299,7 +299,7 @@ public class PenumpangMenu : MenuBase
                 page.Margin(10);
                 page.DefaultTextStyle(x => x.FontSize(9));
 
-                page.Header().Text("=== SMART TRANSPORTATION ===").AlignCenter().Bold().FontSize(11);
+                page.Header().Text("=== SMARTSHUTTLE ===").AlignCenter().Bold().FontSize(11);
 
                 page.Content().Column(col =>
                 {
@@ -316,7 +316,7 @@ public class PenumpangMenu : MenuBase
                     col.Item().Text($"BAYAR      : Rp {bayar:N0}");
                     col.Item().Text($"KEMBALIAN  : Rp {kembalian:N0}");
                     col.Item().Text(new string('-', 32));
-                    col.Item().Text("Terima kasih telah menggunakan Smart Transportation!").AlignCenter().Italic();
+                    col.Item().Text("Terima kasih telah menggunakan SmartShuttle!").AlignCenter().Italic();
                 });
             });
         })

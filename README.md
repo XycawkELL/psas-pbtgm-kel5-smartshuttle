@@ -1,4 +1,4 @@
-# Smart Transportation CLI
+# SmartShuttle
 
 Aplikasi konsol (CLI) untuk PSAS MK2 Pemrograman Berbasis Teks, Grafis dan Multimedia.
 Tema kelas: **Smart Transportation** (XI PPLG 5), Kelompok 5.
@@ -6,7 +6,12 @@ Tema kelas: **Smart Transportation** (XI PPLG 5), Kelompok 5.
 - Target framework: **.NET 8** (`RollForward=Major`, tetap bisa dijalankan di runtime .NET 9/10)
 - Database: **SQLite** — `database/smarttransport.db`
 - Cetak tiket: **QuestPDF** (lisensi Community, ukuran A7)
-- Repository: https://github.com/XycawkELL/psas-pbtgm-kel5-smart-transportation-cli
+- Repository: https://github.com/XycawkELL/psas-pbtgm-kel5-smartshuttle
+
+> **Catatan keamanan:** repository ini hanya berisi source code, dokumen, dan gambar.
+> Tidak ada file `.exe`, `.dll`, `.pdb`, `.bat`, atau `.cmd` yang disimpan/di-commit,
+> sehingga antivirus tidak mendeteksi "program tidak dikenal" dari berkas hasil build.
+> Executable dibuat sendiri oleh Visual Studio / `dotnet build` dari source ini.
 
 ## Fitur
 
@@ -29,17 +34,17 @@ CRUD lengkap: **Admin** = Create–Read–Update–Delete pada Bus/Rute/Halte/Ja
 
 ## Menjalankan di Visual Studio Community 2022
 
-1. Buka file `SmartTransportation.sln` (File → Open → Project/Solution).
+1. Buka file `SmartShuttle.sln` (File → Open → Project/Solution).
 2. Tunggu NuGet restore selesai.
 3. Tekan **F5** atau klik **Start**.
 
 ## Menjalankan lewat Command Prompt
 
 ```cmd
-cd /d C:\Users\acer\source\repos\smart-transportation-cli
+cd /d <lokasi folder proyek SmartShuttle>
 dotnet restore
 dotnet build
-dotnet run --project SmartTransportation\SmartTransportation.csproj
+dotnet run --project SmartShuttle\SmartShuttle.csproj
 ```
 
 ## Struktur database

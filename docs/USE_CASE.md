@@ -1,8 +1,8 @@
-# Dokumen Use Case — Smart Transportation CLI
+# Dokumen Use Case — SmartShuttle
 
 | Item | Keterangan |
 |---|---|
-| Judul aplikasi | **Smart Transportation CLI** |
+| Judul aplikasi | **SmartShuttle** |
 | Tema kelas | **Smart Transportation** (XI PPLG 5) |
 | Kelompok | 5 |
 | Bentuk aplikasi | Command Line Interface (CLI), C# .NET 8 |
@@ -50,7 +50,7 @@ usecaseDiagram
     actor Admin
     actor Penumpang
 
-    rectangle "Smart Transportation CLI" {
+    rectangle "SmartShuttle" {
         usecase UC1 "UC-01 Kelola Bus (CRUD)"
         usecase UC2 "UC-02 Kelola Rute (CRUD)"
         usecase UC3 "UC-03 Kelola Halte (CRUD)"
@@ -183,7 +183,7 @@ Versi gambar (PNG) ada di [`assets/use_case.png`](../assets/use_case.png).
 | **Nama** | Pesan Tiket |
 | **Aktor** | Penumpang |
 | **Precondition** | Terdapat jadwal dengan `KursiTersedia > 0`. |
-| **Flow utama** | 1. Sistem menampilkan daftar jadwal. 2. Penumpang memasukkan ID jadwal. 3. Sistem menjalankan **UC-12 Cek Kursi Tersedia**. 4. Penumpang memasukkan jumlah kursi dan nama. 5. Sistem menghitung `TotalBayar = HargaTiket × JumlahKursi`. 6. Penumpang membayar; sistem menghitung kembalian. 7. Sistem menyimpan tiket dan mengurangi kursi dalam **satu transaksi** (`CreateBooking`). 8. Sistem menjalankan **UC-13 Cetak Tiket PDF**. |
+| **Flow utama** | 1. Sistem menampilkan daftar jadwal. 2. Penumpang memasukkan ID jadwal. 3. Sistem menjalankan **UC-12 Cek Kursi Tersedia**. 4. Penumpang memasukkan jumlah kursi dan nama. 5. Sistem menghitung `TotalBayar = HargaTiket ├ù JumlahKursi`. 6. Penumpang membayar; sistem menghitung kembalian. 7. Sistem menyimpan tiket dan mengurangi kursi dalam **satu transaksi** (`CreateBooking`). 8. Sistem menjalankan **UC-13 Cetak Tiket PDF**. |
 | **Flow alternatif** | A1. Jadwal tidak ditemukan → pesan error. A2. Jumlah kursi ≤ 0 atau melebihi stok → pesan error. A3. Uang bayar kurang → pemesanan dibatalkan. A4. Pencetakan PDF gagal → tiket tetap tersimpan, pesan error ditampilkan. |
 | **Postcondition** | Baris baru di `Tikets`, `KursiTersedia` berkurang, dan file `Tiket_yyyyMMdd_HHmmss.pdf` dibuat. |
 

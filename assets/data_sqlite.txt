@@ -35,5 +35,5 @@ Id    BusId RuteId Berangkat    Tiba              Harga    Kursi
 TABEL Tikets
 Id   JadwalId KodeTiket                  Penumpang         Kursi        Total Tanggal
 -------------------------------------------------------------------------------------
-1         2 TKT-20261130214324-002878  Sari                  2      190.000 30/11/2026 21:43
+1         2 TKT-20261130215511-956599  Sari                  2      190.000 30/11/2026 21:55
 

@@ -1,4 +1,4 @@
-namespace SmartTransportation.Models;
+namespace SmartShuttle.Models;
 
 public class Rute
 {

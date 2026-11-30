@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace SmartTransportation.Repositories;
+namespace SmartShuttle.Repositories;
 
 /// <summary>
 /// Konversi nilai SQLite (disimpan sebagai TEXT untuk decimal/DateTime)

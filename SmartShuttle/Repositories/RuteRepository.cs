@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
-using SmartTransportation.Models;
+using SmartShuttle.Models;
 
-namespace SmartTransportation.Repositories;
+namespace SmartShuttle.Repositories;
 
 /// <summary>
 /// Repository CRUD untuk tabel Rutes memakai SqliteCommand parameterized query.

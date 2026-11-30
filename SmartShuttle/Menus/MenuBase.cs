@@ -1,6 +1,6 @@
-using SmartTransportation.Repositories;
+using SmartShuttle.Repositories;
 
-namespace SmartTransportation.Menus;
+namespace SmartShuttle.Menus;
 
 /// <summary>
 /// Base class (abstrak) untuk seluruh menu aktor.
@@ -22,7 +22,7 @@ public abstract class MenuBase
     public virtual void TampilkanHeader()
     {
         Console.WriteLine("==========================================");
-        Console.WriteLine($"   SMART TRANSPORTATION - MODE {Nama.ToUpperInvariant()}");
+        Console.WriteLine($"   SMARTSHUTTLE - MODE {Nama.ToUpperInvariant()}");
         Console.WriteLine("==========================================");
     }
 

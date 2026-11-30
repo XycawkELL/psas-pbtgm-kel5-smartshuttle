@@ -1,4 +1,4 @@
-namespace SmartTransportation;
+namespace SmartShuttle;
 
 public static class Konsol
 {

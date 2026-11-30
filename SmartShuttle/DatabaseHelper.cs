@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 
-namespace SmartTransportation;
+namespace SmartShuttle;
 
 /// <summary>
 /// Menangani koneksi ke file SQLite dan inisialisasi skema tabel otomatis

@@ -1,5 +1,5 @@
 JUDUL APLIKASI
-Smart Transportation CLI
+SmartShuttle
 
 TEMA KELAS
 Smart Transportation - XI PPLG 5
@@ -14,4 +14,4 @@ ANGGOTA KELOMPOK DAN PERAN
 4. [Nama Lengkap] - [No Absen] - [No Telepon] - Hipster
 
 LINK GITHUB
-https://github.com/XycawkELL/psas-pbtgm-kel5-smart-transportation-cli
+https://github.com/XycawkELL/psas-pbtgm-kel5-smartshuttle

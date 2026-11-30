@@ -1,4 +1,4 @@
-namespace SmartTransportation.Repositories;
+namespace SmartShuttle.Repositories;
 
 /// <summary>
 /// Kumpulan repository yang dipakai menu CLI.

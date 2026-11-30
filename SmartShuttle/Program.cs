@@ -1,8 +1,8 @@
-﻿using QuestPDF.Infrastructure;
-using SmartTransportation.Menus;
-using SmartTransportation.Repositories;
+using QuestPDF.Infrastructure;
+using SmartShuttle.Menus;
+using SmartShuttle.Repositories;
 
-namespace SmartTransportation;
+namespace SmartShuttle;
 
 class Program
 {
@@ -24,7 +24,7 @@ class Program
         {
             Konsol.Bersihkan();
             Console.WriteLine("==========================================");
-            Console.WriteLine("      SMART TRANSPORTATION - CLI");
+            Console.WriteLine("      SMARTSHUTTLE - CLI");
             Console.WriteLine("==========================================");
             Console.WriteLine("1. Mode Admin");
             Console.WriteLine("2. Mode Penumpang");
@@ -41,7 +41,7 @@ class Program
                     break;
                 case "3":
                     selesai = true;
-                    Console.WriteLine("\nTerima kasih telah menggunakan Smart Transportation.");
+                    Console.WriteLine("\nTerima kasih telah menggunakan SmartShuttle.");
                     break;
                 default:
                     Console.WriteLine("\nPilihan tidak valid! Tekan Enter...");

@@ -1,7 +1,7 @@
-using SmartTransportation.Models;
-using SmartTransportation.Repositories;
+using SmartShuttle.Models;
+using SmartShuttle.Repositories;
 
-namespace SmartTransportation.Menus;
+namespace SmartShuttle.Menus;
 
 public class AdminMenu : MenuBase
 {
