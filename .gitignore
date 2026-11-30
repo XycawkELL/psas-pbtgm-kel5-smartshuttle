@@ -6,6 +6,10 @@ obj/
 *.suo
 
 # File hasil saat aplikasi berjalan
-smarttransport.db
-smarttransport.db-*
+# database/smarttransport.db sengaja disimpan di repository agar bisa dibuka
+# dengan DB Browser for SQLite saat presentasi.
+database/*.db-*
+database/*-journal
+database/*-wal
+database/*-shm
 Tiket_*.pdf

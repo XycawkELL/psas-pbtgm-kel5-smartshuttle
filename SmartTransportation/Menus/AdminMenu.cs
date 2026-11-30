@@ -1,16 +1,21 @@
-using Microsoft.EntityFrameworkCore;
 using SmartTransportation.Models;
+using SmartTransportation.Repositories;
 
 namespace SmartTransportation.Menus;
 
-public class AdminMenu
+public class AdminMenu : MenuBase
 {
-    public void Menu(AppDbContext db)
+    public AdminMenu(AppRepositories repo) : base(repo) { }
+
+    public override string Nama => "Admin";
+
+    public override void Menu()
     {
         bool kembali = false;
         while (!kembali)
         {
             Konsol.Bersihkan();
+            TampilkanHeader();
             Console.WriteLine("--- MODE ADMIN ---");
             Console.WriteLine("1. Kelola Bus / Armada");
             Console.WriteLine("2. Kelola Rute");
@@ -22,11 +27,11 @@ public class AdminMenu
 
             switch (p)
             {
-                case "1": KelolaBus(db); break;
-                case "2": KelolaRute(db); break;
-                case "3": KelolaHalte(db); break;
-                case "4": KelolaJadwal(db); break;
-                case "5": LihatOmzet(db); break;
+                case "1": KelolaBus(); break;
+                case "2": KelolaRute(); break;
+                case "3": KelolaHalte(); break;
+                case "4": KelolaJadwal(); break;
+                case "5": LihatOmzet(); break;
                 case "6": kembali = true; break;
                 default:
                     Console.WriteLine("\nPilihan tidak valid!");
@@ -36,7 +41,7 @@ public class AdminMenu
         }
     }
 
-    private static void KelolaBus(AppDbContext db)
+    private void KelolaBus()
     {
         bool kembali = false;
         while (!kembali)
@@ -56,7 +61,7 @@ public class AdminMenu
                 Console.WriteLine("------------------------------------------------------------------");
                 Console.WriteLine(string.Format("| {0,-3} | {1,-18} | {2,-14} | {3,8} |", "ID", "Nama Bus", "No Plat", "Kursi"));
                 Console.WriteLine("------------------------------------------------------------------");
-                foreach (var b in db.Buses.OrderBy(x => x.Id).ToList())
+                foreach (var b in Repo.Buses.GetAll())
                     Console.WriteLine(string.Format("| {0,-3} | {1,-18} | {2,-14} | {3,8} |", b.Id, b.NamaBus, b.NoPlat, b.KapasitasKursi));
                 Console.WriteLine("------------------------------------------------------------------");
                 Konsol.Jeda();
@@ -68,8 +73,7 @@ public class AdminMenu
                 string nama = Konsol.Baca("Nama Bus        : ");
                 string plat = Konsol.Baca("No Plat         : ");
                 int kursi = Konsol.BacaInt("Kapasitas Kursi : ");
-                db.Buses.Add(new Bus { NamaBus = nama, NoPlat = plat, KapasitasKursi = kursi });
-                db.SaveChanges();
+                Repo.Buses.Add(new Bus { NamaBus = nama, NoPlat = plat, KapasitasKursi = kursi });
                 Console.WriteLine("\nBus berhasil ditambahkan.");
                 Konsol.Jeda();
             }
@@ -78,7 +82,7 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== UBAH BUS ===");
                 int id = Konsol.BacaInt("ID Bus yang diubah: ");
-                var b = db.Buses.Find(id);
+                var b = Repo.Buses.GetById(id);
                 if (b == null)
                 {
                     Console.WriteLine("\nBus tidak ditemukan.");
@@ -93,7 +97,7 @@ public class AdminMenu
                     if (!string.IsNullOrWhiteSpace(plat)) b.NoPlat = plat;
                     if (!string.IsNullOrWhiteSpace(kursi) && int.TryParse(kursi, out int k)) b.KapasitasKursi = k;
 
-                    db.SaveChanges();
+                    Repo.Buses.Update(b);
                     Console.WriteLine("\nBus berhasil diperbarui.");
                 }
                 Konsol.Jeda();
@@ -103,19 +107,18 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== HAPUS BUS ===");
                 int id = Konsol.BacaInt("ID Bus yang dihapus: ");
-                var b = db.Buses.Find(id);
+                var b = Repo.Buses.GetById(id);
                 if (b == null)
                 {
                     Console.WriteLine("\nBus tidak ditemukan.");
                 }
-                else if (db.Jadwals.Any(j => j.BusId == id))
+                else if (Repo.Jadwals.IsUsedByBus(id))
                 {
                     Console.WriteLine("\nBus tidak bisa dihapus karena masih dipakai oleh jadwal.");
                 }
                 else
                 {
-                    db.Buses.Remove(b);
-                    db.SaveChanges();
+                    Repo.Buses.Delete(id);
                     Console.WriteLine("\nBus berhasil dihapus.");
                 }
                 Konsol.Jeda();
@@ -132,7 +135,7 @@ public class AdminMenu
         }
     }
 
-    private static void KelolaRute(AppDbContext db)
+    private void KelolaRute()
     {
         bool kembali = false;
         while (!kembali)
@@ -152,7 +155,7 @@ public class AdminMenu
                 Console.WriteLine("-----------------------------------------------------------------------");
                 Console.WriteLine(string.Format("| {0,-3} | {1,-15} | {2,-15} | {3,8} | {4,12} |", "ID", "Asal", "Tujuan", "JarakKm", "TarifDasar"));
                 Console.WriteLine("-----------------------------------------------------------------------");
-                foreach (var r in db.Rutes.OrderBy(x => x.Id).ToList())
+                foreach (var r in Repo.Rutes.GetAll())
                     Console.WriteLine(string.Format("| {0,-3} | {1,-15} | {2,-15} | {3,8} | {4,12} |", r.Id, r.Asal, r.Tujuan, r.JarakKm, $"Rp {r.TarifDasar:N0}"));
                 Console.WriteLine("-----------------------------------------------------------------------");
                 Konsol.Jeda();
@@ -165,8 +168,7 @@ public class AdminMenu
                 string tujuan = Konsol.Baca("Tujuan      : ");
                 int jarak = Konsol.BacaInt("Jarak (km)  : ");
                 decimal tarif = Konsol.BacaDecimal("Tarif dasar : ");
-                db.Rutes.Add(new Rute { Asal = asal, Tujuan = tujuan, JarakKm = jarak, TarifDasar = tarif });
-                db.SaveChanges();
+                Repo.Rutes.Add(new Rute { Asal = asal, Tujuan = tujuan, JarakKm = jarak, TarifDasar = tarif });
                 Console.WriteLine("\nRute berhasil ditambahkan.");
                 Konsol.Jeda();
             }
@@ -175,7 +177,7 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== UBAH RUTE ===");
                 int id = Konsol.BacaInt("ID Rute yang diubah: ");
-                var r = db.Rutes.Find(id);
+                var r = Repo.Rutes.GetById(id);
                 if (r == null)
                 {
                     Console.WriteLine("\nRute tidak ditemukan.");
@@ -192,7 +194,7 @@ public class AdminMenu
                     if (!string.IsNullOrWhiteSpace(jarak) && int.TryParse(jarak, out int j)) r.JarakKm = j;
                     if (!string.IsNullOrWhiteSpace(tarif) && decimal.TryParse(tarif.Replace(",", "."), out decimal t)) r.TarifDasar = t;
 
-                    db.SaveChanges();
+                    Repo.Rutes.Update(r);
                     Console.WriteLine("\nRute berhasil diperbarui.");
                 }
                 Konsol.Jeda();
@@ -202,19 +204,18 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== HAPUS RUTE ===");
                 int id = Konsol.BacaInt("ID Rute yang dihapus: ");
-                var r = db.Rutes.Find(id);
+                var r = Repo.Rutes.GetById(id);
                 if (r == null)
                 {
                     Console.WriteLine("\nRute tidak ditemukan.");
                 }
-                else if (db.Haltes.Any(h => h.RuteId == id) || db.Jadwals.Any(j => j.RuteId == id))
+                else if (Repo.Rutes.IsUsed(id) || Repo.Jadwals.IsUsedByRute(id))
                 {
                     Console.WriteLine("\nRute tidak bisa dihapus karena masih dipakai halte/jadwal.");
                 }
                 else
                 {
-                    db.Rutes.Remove(r);
-                    db.SaveChanges();
+                    Repo.Rutes.Delete(id);
                     Console.WriteLine("\nRute berhasil dihapus.");
                 }
                 Konsol.Jeda();
@@ -231,7 +232,7 @@ public class AdminMenu
         }
     }
 
-    private static void KelolaHalte(AppDbContext db)
+    private void KelolaHalte()
     {
         bool kembali = false;
         while (!kembali)
@@ -251,7 +252,7 @@ public class AdminMenu
                 Console.WriteLine("------------------------------------------------------------------------------");
                 Console.WriteLine(string.Format("| {0,-3} | {1,-32} | {2,-18} | {3,-20} |", "ID", "Nama Halte", "Lokasi", "Rute"));
                 Console.WriteLine("------------------------------------------------------------------------------");
-                foreach (var h in db.Haltes.Include(x => x.Rute).OrderBy(x => x.Id).ToList())
+                foreach (var h in Repo.Haltes.GetAll())
                     Console.WriteLine(string.Format("| {0,-3} | {1,-32} | {2,-18} | {3,-20} |", h.Id, h.NamaHalte, h.Lokasi, $"{h.Rute?.Asal}-{h.Rute?.Tujuan}"));
                 Console.WriteLine("------------------------------------------------------------------------------");
                 Konsol.Jeda();
@@ -261,11 +262,11 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== TAMBAH HALTE ===");
                 Console.WriteLine("Daftar Rute:");
-                foreach (var r in db.Rutes.OrderBy(x => x.Id).ToList())
+                foreach (var r in Repo.Rutes.GetAll())
                     Console.WriteLine($"  {r.Id}. {r.Asal} - {r.Tujuan}");
 
                 int ruteId = Konsol.BacaInt("ID Rute    : ");
-                if (!db.Rutes.Any(r => r.Id == ruteId))
+                if (Repo.Rutes.GetById(ruteId) == null)
                 {
                     Console.WriteLine("Rute tidak ditemukan.");
                     Konsol.Jeda();
@@ -274,8 +275,7 @@ public class AdminMenu
 
                 string nama = Konsol.Baca("Nama Halte : ");
                 string lokasi = Konsol.Baca("Lokasi     : ");
-                db.Haltes.Add(new Halte { NamaHalte = nama, Lokasi = lokasi, RuteId = ruteId });
-                db.SaveChanges();
+                Repo.Haltes.Add(new Halte { NamaHalte = nama, Lokasi = lokasi, RuteId = ruteId });
                 Console.WriteLine("\nHalte berhasil ditambahkan.");
                 Konsol.Jeda();
             }
@@ -284,7 +284,7 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== UBAH HALTE ===");
                 int id = Konsol.BacaInt("ID Halte yang diubah: ");
-                var h = db.Haltes.Find(id);
+                var h = Repo.Haltes.GetById(id);
                 if (h == null)
                 {
                     Console.WriteLine("\nHalte tidak ditemukan.");
@@ -299,11 +299,11 @@ public class AdminMenu
                     if (!string.IsNullOrWhiteSpace(lokasi)) h.Lokasi = lokasi;
                     if (!string.IsNullOrWhiteSpace(rute) && int.TryParse(rute, out int rid))
                     {
-                        if (db.Rutes.Any(r => r.Id == rid)) h.RuteId = rid;
+                        if (Repo.Rutes.GetById(rid) != null) h.RuteId = rid;
                         else Console.WriteLine("ID Rute tidak ditemukan, perubahan diabaikan.");
                     }
 
-                    db.SaveChanges();
+                    Repo.Haltes.Update(h);
                     Console.WriteLine("\nHalte berhasil diperbarui.");
                 }
                 Konsol.Jeda();
@@ -313,15 +313,14 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== HAPUS HALTE ===");
                 int id = Konsol.BacaInt("ID Halte yang dihapus: ");
-                var h = db.Haltes.Find(id);
+                var h = Repo.Haltes.GetById(id);
                 if (h == null)
                 {
                     Console.WriteLine("\nHalte tidak ditemukan.");
                 }
                 else
                 {
-                    db.Haltes.Remove(h);
-                    db.SaveChanges();
+                    Repo.Haltes.Delete(id);
                     Console.WriteLine("\nHalte berhasil dihapus.");
                 }
                 Konsol.Jeda();
@@ -338,7 +337,7 @@ public class AdminMenu
         }
     }
 
-    private static void KelolaJadwal(AppDbContext db)
+    private void KelolaJadwal()
     {
         bool kembali = false;
         while (!kembali)
@@ -355,7 +354,7 @@ public class AdminMenu
             if (p == "1")
             {
                 Konsol.Bersihkan();
-                TampilkanJadwal(db.Jadwals.Include(j => j.Bus).Include(j => j.Rute).OrderBy(j => j.Id).ToList());
+                TampilkanJadwal(Repo.Jadwals.GetAll());
                 Konsol.Jeda();
             }
             else if (p == "2")
@@ -363,11 +362,11 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== TAMBAH JADWAL ===");
                 Console.WriteLine("Daftar Bus:");
-                foreach (var b in db.Buses.OrderBy(x => x.Id).ToList())
+                foreach (var b in Repo.Buses.GetAll())
                     Console.WriteLine($"  {b.Id}. {b.NamaBus} ({b.KapasitasKursi} kursi)");
 
                 int busId = Konsol.BacaInt("ID Bus  : ");
-                var bus = db.Buses.Find(busId);
+                var bus = Repo.Buses.GetById(busId);
                 if (bus == null)
                 {
                     Console.WriteLine("Bus tidak ditemukan.");
@@ -376,11 +375,11 @@ public class AdminMenu
                 }
 
                 Console.WriteLine("Daftar Rute:");
-                foreach (var r in db.Rutes.OrderBy(x => x.Id).ToList())
+                foreach (var r in Repo.Rutes.GetAll())
                     Console.WriteLine($"  {r.Id}. {r.Asal} - {r.Tujuan}");
 
                 int ruteId = Konsol.BacaInt("ID Rute : ");
-                if (!db.Rutes.Any(r => r.Id == ruteId))
+                if (Repo.Rutes.GetById(ruteId) == null)
                 {
                     Console.WriteLine("Rute tidak ditemukan.");
                     Konsol.Jeda();
@@ -395,7 +394,7 @@ public class AdminMenu
                     ? bus.KapasitasKursi
                     : (int.TryParse(kursiStr, out int k) ? k : bus.KapasitasKursi);
 
-                db.Jadwals.Add(new Jadwal
+                Repo.Jadwals.Add(new Jadwal
                 {
                     BusId = busId,
                     RuteId = ruteId,
@@ -404,7 +403,6 @@ public class AdminMenu
                     HargaTiket = harga,
                     KursiTersedia = kursi
                 });
-                db.SaveChanges();
                 Console.WriteLine("\nJadwal berhasil ditambahkan.");
                 Konsol.Jeda();
             }
@@ -413,7 +411,7 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== UBAH JADWAL ===");
                 int id = Konsol.BacaInt("ID Jadwal yang diubah: ");
-                var j = db.Jadwals.Find(id);
+                var j = Repo.Jadwals.GetById(id);
                 if (j == null)
                 {
                     Console.WriteLine("\nJadwal tidak ditemukan.");
@@ -427,14 +425,14 @@ public class AdminMenu
                     string harga = Konsol.Baca($"Harga Tiket [{j.HargaTiket}]: ");
                     string kursi = Konsol.Baca($"Kursi Tersedia [{j.KursiTersedia}]: ");
 
-                    if (!string.IsNullOrWhiteSpace(bus) && int.TryParse(bus, out int bid) && db.Buses.Any(b => b.Id == bid)) j.BusId = bid;
-                    if (!string.IsNullOrWhiteSpace(rute) && int.TryParse(rute, out int rid) && db.Rutes.Any(r => r.Id == rid)) j.RuteId = rid;
+                    if (!string.IsNullOrWhiteSpace(bus) && int.TryParse(bus, out int bid) && Repo.Buses.GetById(bid) != null) j.BusId = bid;
+                    if (!string.IsNullOrWhiteSpace(rute) && int.TryParse(rute, out int rid) && Repo.Rutes.GetById(rid) != null) j.RuteId = rid;
                     if (!string.IsNullOrWhiteSpace(berangkat)) j.JamBerangkat = berangkat;
                     if (!string.IsNullOrWhiteSpace(tiba)) j.JamTiba = tiba;
                     if (!string.IsNullOrWhiteSpace(harga) && decimal.TryParse(harga.Replace(",", "."), out decimal h)) j.HargaTiket = h;
                     if (!string.IsNullOrWhiteSpace(kursi) && int.TryParse(kursi, out int k)) j.KursiTersedia = k;
 
-                    db.SaveChanges();
+                    Repo.Jadwals.Update(j);
                     Console.WriteLine("\nJadwal berhasil diperbarui.");
                 }
                 Konsol.Jeda();
@@ -444,19 +442,18 @@ public class AdminMenu
                 Konsol.Bersihkan();
                 Console.WriteLine("=== HAPUS JADWAL ===");
                 int id = Konsol.BacaInt("ID Jadwal yang dihapus: ");
-                var j = db.Jadwals.Find(id);
+                var j = Repo.Jadwals.GetById(id);
                 if (j == null)
                 {
                     Console.WriteLine("\nJadwal tidak ditemukan.");
                 }
-                else if (db.Tikets.Any(t => t.JadwalId == id))
+                else if (Repo.Tikets.IsUsedByJadwal(id))
                 {
                     Console.WriteLine("\nJadwal tidak bisa dihapus karena sudah ada tiket terjual.");
                 }
                 else
                 {
-                    db.Jadwals.Remove(j);
-                    db.SaveChanges();
+                    Repo.Jadwals.Delete(id);
                     Console.WriteLine("\nJadwal berhasil dihapus.");
                 }
                 Konsol.Jeda();
@@ -473,20 +470,14 @@ public class AdminMenu
         }
     }
 
-    private static void LihatOmzet(AppDbContext db)
+    private void LihatOmzet()
     {
         Konsol.Bersihkan();
         Console.WriteLine("=== REKAP OMZET ===");
 
-        var tikets = db.Tikets
-            .Include(t => t.Jadwal)
-            .ThenInclude(j => j!.Rute)
-            .Include(t => t.Jadwal)
-            .ThenInclude(j => j!.Bus)
-            .OrderBy(t => t.TanggalPesan)
-            .ToList();
+        var tikets = Repo.Tikets.GetAllWithDetail();
 
-        if (!tikets.Any())
+        if (tikets.Count == 0)
         {
             Console.WriteLine("Belum ada tiket terjual.");
         }

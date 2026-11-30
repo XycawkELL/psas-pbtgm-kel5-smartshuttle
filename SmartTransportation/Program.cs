@@ -1,5 +1,6 @@
 ﻿using QuestPDF.Infrastructure;
 using SmartTransportation.Menus;
+using SmartTransportation.Repositories;
 
 namespace SmartTransportation;
 
@@ -9,11 +10,14 @@ class Program
     {
         QuestPDF.Settings.License = LicenseType.Community;
 
-        using var db = new AppDbContext();
-        db.Database.EnsureCreated();
+        var db = new DatabaseHelper();
+        db.Initialize();
+        var repos = new AppRepositories(db);
 
-        var adminMenu = new AdminMenu();
-        var penumpangMenu = new PenumpangMenu();
+        // Polymorphism: kedua menu disimpan sebagai MenuBase, method Menu()
+        // dipanggil melalui referensi base class.
+        MenuBase adminMenu = new AdminMenu(repos);
+        MenuBase penumpangMenu = new PenumpangMenu(repos);
 
         bool selesai = false;
         while (!selesai)
@@ -25,16 +29,15 @@ class Program
             Console.WriteLine("1. Mode Admin");
             Console.WriteLine("2. Mode Penumpang");
             Console.WriteLine("3. Keluar");
-            Console.Write("Pilih [1-3]: ");
-            string pilihan = Console.ReadLine() ?? string.Empty;
+            string pilihan = Konsol.Baca("Pilih [1-3]: ");
 
             switch (pilihan)
             {
                 case "1":
-                    adminMenu.Menu(db);
+                    adminMenu.Menu();
                     break;
                 case "2":
-                    penumpangMenu.Menu(db);
+                    penumpangMenu.Menu();
                     break;
                 case "3":
                     selesai = true;

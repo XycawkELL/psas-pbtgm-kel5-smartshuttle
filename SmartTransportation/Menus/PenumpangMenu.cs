@@ -1,37 +1,42 @@
-using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using SmartTransportation.Models;
+using SmartTransportation.Repositories;
 
 namespace SmartTransportation.Menus;
 
-public class PenumpangMenu
+public class PenumpangMenu : MenuBase
 {
-    public void Menu(AppDbContext db)
+    public PenumpangMenu(AppRepositories repo) : base(repo) { }
+
+    public override string Nama => "Penumpang";
+
+    public override void Menu()
     {
         bool kembali = false;
         while (!kembali)
         {
             Konsol.Bersihkan();
+            TampilkanHeader();
             Console.WriteLine("--- MODE PENUMPANG ---");
             Console.WriteLine("1. Lihat Rute & Jadwal");
             Console.WriteLine("2. Cari Jadwal");
             Console.WriteLine("3. Pesan Tiket");
             Console.WriteLine("4. Lihat Riwayat Tiket");
-            Console.WriteLine("5. Batalkan Tiket");
-            Console.WriteLine("6. Ubah Tiket");
+            Console.WriteLine("5. Ubah Tiket");
+            Console.WriteLine("6. Batalkan Tiket");
             Console.WriteLine("7. Kembali ke Menu Utama");
             string p = Konsol.Baca("Pilih [1-7]: ");
 
             switch (p)
             {
-                case "1": LihatRuteJadwal(db); break;
-                case "2": CariJadwal(db); break;
-                case "3": PesanTiket(db); break;
-                case "4": LihatRiwayat(db); break;
-                case "5": BatalkanTiket(db); break;
-                case "6": UbahTiket(db); break;
+                case "1": LihatRuteJadwal(); break;
+                case "2": CariJadwal(); break;
+                case "3": PesanTiket(); break;
+                case "4": LihatRiwayat(); break;
+                case "5": UbahTiket(); break;
+                case "6": BatalkanTiket(); break;
                 case "7": kembali = true; break;
                 default:
                     Console.WriteLine("\nPilihan tidak valid!");
@@ -41,30 +46,28 @@ public class PenumpangMenu
         }
     }
 
-    private static void LihatRuteJadwal(AppDbContext db)
+    private void LihatRuteJadwal()
     {
         Konsol.Bersihkan();
         Console.WriteLine("=== RUTE & JADWAL TERSEDIA ===");
-        TampilkanJadwal(db.Jadwals.Include(j => j.Bus).Include(j => j.Rute).OrderBy(j => j.Id).ToList());
+        TampilkanJadwal(Repo.Jadwals.GetAll());
         Konsol.Jeda();
     }
 
-    private static void CariJadwal(AppDbContext db)
+    private void CariJadwal()
     {
         Konsol.Bersihkan();
         Console.WriteLine("=== CARI JADWAL ===");
-        string keyword = Konsol.Baca("Kata kunci asal/tujuan: ").ToLower();
+        string keyword = Konsol.Baca("Kata kunci asal/tujuan: ").Trim().ToLower();
 
-        var hasil = db.Jadwals
-            .Include(j => j.Bus)
-            .Include(j => j.Rute)
+        var hasil = Repo.Jadwals.GetAll()
             .Where(j => (j.Rute != null && j.Rute.Asal.ToLower().Contains(keyword)) ||
                         (j.Rute != null && j.Rute.Tujuan.ToLower().Contains(keyword)))
             .OrderBy(j => j.Id)
             .ToList();
 
         Console.WriteLine();
-        if (!hasil.Any())
+        if (hasil.Count == 0)
             Console.WriteLine("Jadwal tidak ditemukan.");
         else
             TampilkanJadwal(hasil);
@@ -72,17 +75,14 @@ public class PenumpangMenu
         Konsol.Jeda();
     }
 
-    private static void PesanTiket(AppDbContext db)
+    private void PesanTiket()
     {
         Konsol.Bersihkan();
         Console.WriteLine("=== PESAN TIKET ===");
-        TampilkanJadwal(db.Jadwals.Include(j => j.Bus).Include(j => j.Rute).OrderBy(j => j.Id).ToList());
+        TampilkanJadwal(Repo.Jadwals.GetAll());
 
         int id = Konsol.BacaInt("\nID Jadwal yang dipesan: ");
-        var jadwal = db.Jadwals
-            .Include(j => j.Bus)
-            .Include(j => j.Rute)
-            .FirstOrDefault(j => j.Id == id);
+        var jadwal = Repo.Jadwals.GetById(id);
 
         if (jadwal == null)
         {
@@ -125,12 +125,13 @@ public class PenumpangMenu
             TanggalPesan = DateTime.Now
         };
 
-        jadwal.KursiTersedia -= qty;
-        db.Tikets.Add(tiket);
-        db.SaveChanges();
+        // Create + update stok kursi dijalankan dalam satu transaksi SQLite.
+        Repo.Tikets.CreateBooking(tiket, jadwal.KursiTersedia);
+        int sisaKursi = jadwal.KursiTersedia - qty;
 
         Console.WriteLine($"\nPemesanan berhasil! Kode tiket: {kode}");
         Console.WriteLine($"Kembalian: Rp {kembalian:N0}");
+        Console.WriteLine($"Sisa kursi: {sisaKursi}");
 
         try
         {
@@ -145,25 +146,18 @@ public class PenumpangMenu
         Konsol.Jeda();
     }
 
-    private static void LihatRiwayat(AppDbContext db)
+    private void LihatRiwayat()
     {
         Konsol.Bersihkan();
         Console.WriteLine("=== RIWAYAT TIKET ===");
-        string nama = Konsol.Baca("Nama penumpang (kosongkan untuk semua): ");
+        string nama = Konsol.Baca("Nama penumpang (kosongkan untuk semua): ").Trim();
 
-        var query = db.Tikets
-            .Include(t => t.Jadwal)
-            .ThenInclude(j => j!.Rute)
-            .Include(t => t.Jadwal)
-            .ThenInclude(j => j!.Bus)
-            .AsQueryable();
+        var semua = Repo.Tikets.GetAllWithDetail();
+        var list = string.IsNullOrWhiteSpace(nama)
+            ? semua
+            : semua.Where(t => t.NamaPenumpang.ToLower().Contains(nama.ToLower())).ToList();
 
-        if (!string.IsNullOrWhiteSpace(nama))
-            query = query.Where(t => t.NamaPenumpang.ToLower().Contains(nama.ToLower()));
-
-        var list = query.OrderBy(t => t.TanggalPesan).ToList();
-
-        if (!list.Any())
+        if (list.Count == 0)
         {
             Console.WriteLine("\nBelum ada tiket.");
         }
@@ -178,19 +172,19 @@ public class PenumpangMenu
                                   $"{t.JumlahKursi} kursi | Rp {t.TotalBayar:N0}");
             }
             Console.WriteLine("------------------------------------------------------------------------------------------");
-            Console.WriteLine($"TOTAL OMZET: Rp {list.Sum(t => t.TotalBayar):N0}");
+            Console.WriteLine($"TOTAL : Rp {list.Sum(t => t.TotalBayar):N0}");
         }
 
         Konsol.Jeda();
     }
 
-    private static void UbahTiket(AppDbContext db)
+    private void UbahTiket()
     {
         Konsol.Bersihkan();
         Console.WriteLine("=== UBAH TIKET ===");
 
         int id = Konsol.BacaInt("ID Tiket yang diubah: ");
-        var tiket = db.Tikets.Include(t => t.Jadwal).FirstOrDefault(t => t.Id == id);
+        var tiket = Repo.Tikets.GetByIdWithDetail(id);
 
         if (tiket == null)
         {
@@ -233,27 +227,29 @@ public class PenumpangMenu
         }
 
         if (!string.IsNullOrWhiteSpace(nama)) tiket.NamaPenumpang = nama;
-        jadwal.KursiTersedia -= selisih;
         tiket.JumlahKursi = qtyBaru;
         tiket.TotalBayar = jadwal.HargaTiket * qtyBaru;
 
-        db.SaveChanges();
+        // Update + sesuaikan stok kursi dalam satu transaksi SQLite.
+        Repo.Tikets.UpdateWithSeatDelta(tiket, selisih, jadwal.KursiTersedia);
+        int sisaKursi = jadwal.KursiTersedia - selisih;
 
         Console.WriteLine("\nTiket berhasil diubah.");
+        Console.WriteLine($"Nama       : {tiket.NamaPenumpang}");
         Console.WriteLine($"Jumlah kursi : {tiket.JumlahKursi}");
         Console.WriteLine($"Total bayar  : Rp {tiket.TotalBayar:N0}");
-        Console.WriteLine($"Sisa kursi   : {jadwal.KursiTersedia}");
+        Console.WriteLine($"Sisa kursi   : {sisaKursi}");
 
         Konsol.Jeda();
     }
 
-    private static void BatalkanTiket(AppDbContext db)
+    private void BatalkanTiket()
     {
         Konsol.Bersihkan();
         Console.WriteLine("=== BATALKAN TIKET ===");
 
         int id = Konsol.BacaInt("ID Tiket yang dibatalkan: ");
-        var tiket = db.Tikets.Include(t => t.Jadwal).FirstOrDefault(t => t.Id == id);
+        var tiket = Repo.Tikets.GetByIdWithDetail(id);
 
         if (tiket == null)
         {
@@ -267,12 +263,9 @@ public class PenumpangMenu
 
             if (konfirmasi == "y")
             {
-                var jadwal = tiket.Jadwal;
-                if (jadwal != null)
-                    jadwal.KursiTersedia += tiket.JumlahKursi;
-
-                db.Tikets.Remove(tiket);
-                db.SaveChanges();
+                // Delete + kembalikan kursi dalam satu transaksi SQLite.
+                Repo.Tikets.DeleteWithSeatReturn(tiket.Id, tiket.JadwalId,
+                    tiket.JumlahKursi, tiket.Jadwal?.KursiTersedia ?? 0);
                 Console.WriteLine("\nTiket berhasil dibatalkan. Kursi dikembalikan.");
             }
             else

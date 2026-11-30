@@ -1,7 +1,12 @@
 # Smart Transportation CLI
 
 Aplikasi konsol (CLI) untuk PSAS MK2 Pemrograman Berbasis Teks, Grafis dan Multimedia.
-Tema kelas: **Smart Transportation**. Database memakai **SQLite**, cetak tiket memakai **QuestPDF**.
+Tema kelas: **Smart Transportation** (XI PPLG 5), Kelompok 5.
+
+- Target framework: **.NET 8** (`RollForward=Major`, tetap bisa dijalankan di runtime .NET 9/10)
+- Database: **SQLite** — `database/smarttransport.db`
+- Cetak tiket: **QuestPDF** (lisensi Community, ukuran A7)
+- Repository: https://github.com/XycawkELL/psas-pbtgm-kel5-smart-transportation-cli
 
 ## Fitur
 
@@ -22,10 +27,7 @@ Tema kelas: **Smart Transportation**. Database memakai **SQLite**, cetak tiket m
 
 CRUD lengkap: **Admin** = Create–Read–Update–Delete pada Bus/Rute/Halte/Jadwal; **Penumpang** = Create (`Pesan`), Read (`Lihat`/`Cari`/`Riwayat`), Update (`Ubah`), Delete (`Batalkan`) pada Tiket.
 
-Dokumen use case lengkap ada di [`docs/USE_CASE.md`](docs/USE_CASE.md).
-Laporan proyek (format PSAS MK2) ada di [`Laporan.pdf`](Laporan.pdf), dan tautan repository ada di [`Link_GitHub.txt`](Link_GitHub.txt).
-
-## Menjalankan di Visual Studio Community
+## Menjalankan di Visual Studio Community 2022
 
 1. Buka file `SmartTransportation.sln` (File → Open → Project/Solution).
 2. Tunggu NuGet restore selesai.
@@ -40,17 +42,28 @@ dotnet build
 dotnet run --project SmartTransportation\SmartTransportation.csproj
 ```
 
-## Lokasi file saat dijalankan
+## Struktur database
 
-File berikut dibuat otomatis di **folder tempat perintah dijalankan** (current working directory):
+Database dibuat otomatis oleh `DatabaseHelper` pada folder `database/` saat aplikasi pertama kali dijalankan. File `database/smarttransport.db` sengaja disimpan di repository agar bisa langsung dibuka dengan **DB Browser for SQLite** saat presentasi.
 
-- `smarttransport.db` — database SQLite
-- `Tiket_yyyyMMdd_HHmmss.pdf` — tiket hasil cetak
+Tabel: `Buses`, `Rutes`, `Haltes`, `Jadwals`, `Tikets` (relasi PK–FK).
+Seluruh operasi CRUD memakai `SqliteCommand` dengan parameterized query melalui class Repository.
 
-Keduanya sengaja tidak disimpan di repo (lihat `.gitignore`).
+File lain yang dibuat saat aplikasi berjalan (di current working directory):
 
-## Catatan
+- `Tiket_yyyyMMdd_HHmmss.pdf` — tiket hasil cetak (diabaikan oleh Git)
 
-- Target framework: .NET 9
-- Lisensi QuestPDF: Community (diatur di `Program.cs`)
-- Repository GitHub: https://github.com/XycawkELL/smart-transportation-cli
+## Arsitektur OOP
+
+- **Models**: `Bus`, `Rute`, `Halte`, `Jadwal`, `Tiket`
+- **Repositories**: `BusRepository`, `RuteRepository`, `HalteRepository`, `JadwalRepository`, `TiketRepository`, `AppRepositories`
+- **Menus**: `MenuBase` (abstract) → `AdminMenu`, `PenumpangMenu` (override `Nama`, `Menu`)
+- **Utilitas**: `Konsol`, `DatabaseHelper`, `SqliteValues`
+
+## Dokumen PSAS
+
+- [`Laporan.pdf`](Laporan.pdf) — laporan format Bagian A (Profil & OOP), Bagian B (Use Case), Bagian C (Screenshot CLI + SQLite)
+- [`docs/USE_CASE.md`](docs/USE_CASE.md) — daftar aktor, diagram, dan spesifikasi lengkap UC-01–UC-13
+- [`assets/`](assets/) — gambar diagram, screenshot tiap use case, dan bukti data SQLite
+- [`Readme.txt`](Readme.txt) — judul, data 4 anggota + peran, dan tautan GitHub (sesuai ketentuan pengumpulan)
+- [`Link_GitHub.txt`](Link_GitHub.txt) — tautan repository
