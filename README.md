@@ -67,8 +67,8 @@ File lain yang dibuat saat aplikasi berjalan (di current working directory):
 
 ## Dokumen PSAS
 
-- [`Laporan.pdf`](Laporan.pdf) — laporan format Bagian A (Profil & OOP), Bagian B (Use Case), Bagian C (Screenshot CLI + SQLite)
 - [`docs/USE_CASE.md`](docs/USE_CASE.md) — daftar aktor, diagram, dan spesifikasi lengkap UC-01–UC-13
 - [`assets/`](assets/) — gambar diagram, screenshot tiap use case, dan bukti data SQLite
-- [`Readme.txt`](Readme.txt) — judul, data 4 anggota + peran, dan tautan GitHub (sesuai ketentuan pengumpulan)
-- [`Link_GitHub.txt`](Link_GitHub.txt) — tautan repository
+
+> `Laporan.pdf`, `Readme.txt`, dan `Link_GitHub.txt` **tidak di-commit ke GitHub**.
+> Ketiga file tersebut dikumpulkan terpisah sesuai lembar pengumpulan jobsheet.

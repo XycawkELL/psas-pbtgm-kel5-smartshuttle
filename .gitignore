@@ -27,3 +27,8 @@ database/*-journal
 database/*-wal
 database/*-shm
 Tiket_*.pdf
+
+# Dokumen pengumpulan: disimpan lokal, TIDAK di-push ke GitHub.
+Laporan.pdf
+Readme.txt
+Link_GitHub.txt
